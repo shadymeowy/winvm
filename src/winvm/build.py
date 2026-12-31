@@ -408,6 +408,7 @@ def build_overlay(cfg: Config, name: str, gui=False) -> None:
     try:
         log(f"building image '{name}' on {label(below)}: {len(steps)} step(s)")
         inst.start(gui=gui)
+        inst.keep_password()                                   # (the image below may be older than this)
         if on_desktop:
             desktop.arm(inst, str(password if password is not None else cfg.builtin["password"]),
                         "put the current one in this image's file (`password:`)")

@@ -16,6 +16,10 @@ Set-ItemProperty -Path $wl -Name AutoAdminLogon -Value '0' -ErrorAction Silently
 Remove-ItemProperty -Path $wl -Name DefaultPassword -ErrorAction SilentlyContinue
 Set-ItemProperty -Path $wl -Name AutoLogonCount -Value 0 -ErrorAction SilentlyContinue
 
+# Windows expires passwords after 42 days, and RDP and auto-logon then refuse them.
+try { Set-LocalUser -Name $env:USERNAME -PasswordNeverExpires $true -ErrorAction Stop }
+catch { Log "WARN the password of $env:USERNAME will expire: $_" 'FL' }
+
 # Edge WebView2 runtime: only needed by stuff we removed (widgets, Copilot, Teams...).
 # Done here, after the user OOBE, which may use it.
 if ($RemoveWebView) {

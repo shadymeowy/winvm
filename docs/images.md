@@ -141,7 +141,7 @@ password: the-current-password
 
 winvm doesn't change the password itself, because resetting one can make data protected by DPAPI
 unreadable. A logon notice is cleared for the build and put back afterwards. Anything else that
-stops the logon, such as an expired password, ends in an error after 10 minutes, with a picture
+stops the logon, such as a policy, ends in an error after 10 minutes, with a picture
 of the screen.
 
 ## Where image files come from

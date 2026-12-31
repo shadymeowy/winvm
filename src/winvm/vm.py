@@ -248,6 +248,7 @@ class Instance:
             self.wait_ssh()
             if not self.builder:
                 self.sync_keys()
+                self.keep_password()
                 self.sync_mounts()
                 desktop.sync(self, may_reboot=booted or reboot, fresh=booted)
                 self.auto_memory(may_reboot=booted or reboot)
@@ -591,6 +592,18 @@ $want = [Text.Encoding]::ASCII.GetString([Convert]::FromBase64String('{keys}'))
 if ((Test-Path $ak) -and [IO.File]::ReadAllText($ak) -ne $want) {{ [IO.File]::WriteAllText($ak, $want) }}""")
         if r.returncode:
             warn(f"could not update the SSH keys in {self.name}: {r.stdout.strip()[:200]}")
+
+    def keep_password(self) -> None:
+        """Stop the user's password from expiring, which Windows does after 42 days: RDP and
+        auto-logon then refuse it (SSH doesn't, with its key). New ISO images have this set, but
+        those built before 1.5.7 don't. An expired password works again."""
+        user = desktop.user_of(self)
+        r = guest.capture(self.ssh, f"""$ErrorActionPreference = 'Stop'
+$u = [ADSI]('WinNT://./' + {guest.quote(user)} + ',user')       # 0x10000: DONT_EXPIRE_PASSWD
+if (-not ($u.UserFlags.Value -band 0x10000)) {{ Set-LocalUser -Name {guest.quote(user)} -PasswordNeverExpires $true }}
+# (ADSI looks 0.2 s faster, but writing with it marks an expired password "must change at next logon")""")
+        if r.returncode:
+            warn(f"could not stop the password of {user} in {self.name} from expiring: {r.stdout.strip()[:200]}")
 
     def require_running(self) -> None:
         if not self.alive:

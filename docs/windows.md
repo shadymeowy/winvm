@@ -26,7 +26,8 @@ features that were removed can't simply be switched back on.
 
 **Set on purpose:** the guest firewall is off, because everything reaches the guest through
 ports bound to 127.0.0.1 on your host. The user `user` is an administrator with the password
-`winslim`.
+`winslim`, which never expires: Windows would refuse it over RDP after 42 days. winvm turns expiry
+off again at every start.
 
 ## Activation
 
